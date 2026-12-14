@@ -15,7 +15,10 @@ profile:{
  email:"odaytareqlobad@gmail.com",
  linkedin:"https://www.linkedin.com/in/oday-lubbad/",
  github:"https://github.com/ODAYLU",
- photoUrl:""
+ photoUrl:"",
+ roles:{en:"Full-Stack Developer\n.NET Developer\nReact Developer\nBackend Engineer",ar:"مطوّر Full-Stack\nمطوّر .NET\nمطوّر React\nمهندس Backend"},
+ whatsapp:"",
+ waMsg:{en:"Hi Oday, I saw your portfolio and I'd like to talk.",ar:"مرحباً عدي، اطلعت على موقعك وأرغب بالتواصل معك."}
 },
 stats:[
  {value:"4+",label:{en:"Years building software",ar:"سنوات في بناء البرمجيات"},hidden:false},

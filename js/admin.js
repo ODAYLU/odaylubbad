@@ -34,7 +34,7 @@ function renderLogin(err){
  app.replaceChildren(form)}
 
 /* ============ data ============ */
-async function loadContent(){const r=await sb.from("site_content").select("data").eq("id",1).maybeSingle();A.content=Object.assign(clone(DEFAULTS),(r.data&&r.data.data)||{});A.draft=clone(A.content);A.dirty=false}
+async function loadContent(){const r=await sb.from("site_content").select("data").eq("id",1).maybeSingle();A.content=Object.assign(clone(DEFAULTS),(r.data&&r.data.data)||{});A.content.profile=Object.assign(clone(DEFAULTS.profile),A.content.profile);A.draft=clone(A.content);A.dirty=false}
 async function loadMsgs(){const r=await sb.from("messages").select("*").order("created_at",{ascending:false}).limit(300);A.msgs=r.data||[];A.msgErr=r.error}
 async function pollMsgs(){if(document.hidden||!A.session)return;await loadMsgs();renderSide();if(A.tab==="inbox")renderBody()}
 async function loadEvents(){
@@ -84,7 +84,7 @@ function renderInbox(box){
 
 /* ============ analytics ============ */
 const SECTIONS=["about","experience","projects","skills","credentials","contact"];
-const CLICK_LABELS={email:"Email button",linkedin:"LinkedIn",github:"GitHub",project:"Project link",message_sent:"Contact form sent"};
+const CLICK_LABELS={whatsapp:"WhatsApp",email:"Email button",linkedin:"LinkedIn",github:"GitHub",project:"Project link",message_sent:"Contact form sent"};
 function srcName(r){if(!r)return"Direct / unknown";r=r.toLowerCase();
  const m=[["linkedin","LinkedIn"],["lnkd","LinkedIn"],["github","GitHub"],["google.","Google"],["t.co","X (Twitter)"],["twitter","X (Twitter)"],["x.com","X (Twitter)"],["facebook","Facebook"],["fb.","Facebook"],["whatsapp","WhatsApp"],["wa.me","WhatsApp"],["t.me","Telegram"],["telegram","Telegram"],["gazaskygeeks","Gaza Sky Geeks"],["instagram","Instagram"],["bing","Bing"],["duckduckgo","DuckDuckGo"],["mail.","Email"],["outlook","Email"],["cv","CV"]];
  for(const[k,v]of m)if(r.includes(k))return v;return r}
@@ -153,7 +153,8 @@ const SCHEMA=[
  {key:"profile",label:"Profile",icon:"👤",type:"object",tip:"Your name, headline and links. Every text field has an English and an Arabic version.",fields:[
   BI("name","Name"),BI("title","Headline (role)"),BI("tagline","Hero tagline",1),BI("about","About (one paragraph per line)",1),BI("location","Location"),BI("modes","Work modes"),BI("languages","Languages spoken"),
   {k:"available",kind:"bool",label:"Show the “Available now” badge"},TX("openTo","Open to roles (comma separated)"),
-  TX("email","Public email (leave empty to hide)"),TX("linkedin","LinkedIn URL (https://…)"),TX("github","GitHub URL (https://…)"),{k:"photoUrl",kind:"photo",label:"Profile photo"}]},
+  TX("email","Public email (leave empty to hide)"),TX("linkedin","LinkedIn URL (https://…)"),TX("github","GitHub URL (https://…)"),{k:"photoUrl",kind:"photo",label:"Profile photo"},
+  BI("roles","Rotating job titles (one per line, shown under your name and on the photo)",1),TX("whatsapp","WhatsApp number with country code, digits only, e.g. 970599123456 (leave empty to hide the floating button)"),BI("waMsg","WhatsApp first message (optional)")]},
  {key:"stats",label:"Highlights",icon:"📈",type:"list",tip:"The number tiles under the hero.",title:i=>i.value+" · "+tt(i.label,"en"),blank:()=>({value:"",label:{en:"",ar:""},hidden:false}),fields:[TX("value","Value (e.g. 4+)"),BI("label","Label")]},
  {key:"experience",label:"Experience",icon:"💼",type:"list",tip:"Newest first. One bullet per line. Use Hide to keep an item without showing it.",title:i=>tt(i.role,"en")+" · "+tt(i.org,"en"),blank:()=>({role:{en:"",ar:""},org:{en:"",ar:""},period:{en:"",ar:""},bullets:{en:"",ar:""},hidden:false}),fields:[BI("role","Role"),BI("org","Organization"),BI("period","Period"),BI("bullets","Bullets (one per line)",1)]},
  {key:"projects",label:"Projects",icon:"🧩",type:"list",title:i=>i.name,blank:()=>({name:"",desc:{en:"",ar:""},tech:"",link:"",priv:false,hidden:false}),fields:[TX("name","Project name"),BI("desc","Description",1),TX("tech","Technologies (comma separated)"),TX("link","Link (https://…, optional)"),{k:"priv",kind:"bool",label:"Mark as private / internal"}]},
@@ -190,7 +191,7 @@ function renderEditor(box){
  if(s.type==="object"){s.fields.forEach(f=>box.append(field(d[s.key],f)));return}
  if(s.type==="settings"){const cur=d.settings=d.settings||{};
   const col=h("input",{type:"color",value:hexOk(cur.accent)?cur.accent:"#ff8a4c",oninput:e=>{cur.accent=e.target.value;markDirty()}});
-  box.append(h("p",{class:"tip"},"Accent colour used for highlights, buttons and the timeline."),h("div",{class:"sw"},SWATCH.map(c=>h("button",{style:"background:"+c,"aria-label":c,class:cur.accent===c?"on":"",onclick:()=>{cur.accent=c;col.value=c;markDirty();renderBody()}})),col));return}
+  box.append(h("label",{class:"fl"},h("input",{type:"checkbox",checked:cur.effects!==false,onchange:e=>{cur.effects=e.target.checked;markDirty()}})," Interactive effects (typing job titles, photo tilt, hover flash)"),h("p",{class:"tip"},"Accent colour used for highlights, buttons and the timeline."),h("div",{class:"sw"},SWATCH.map(c=>h("button",{style:"background:"+c,"aria-label":c,class:cur.accent===c?"on":"",onclick:()=>{cur.accent=c;col.value=c;markDirty();renderBody()}})),col));return}
  const arr=d[s.key];
  const mv=(i,dx)=>{const j=i+dx;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];markDirty();renderBody()};
  arr.forEach((it,i)=>box.append(h("div",{class:"it"+(it.hidden?" off":"")},
@@ -217,7 +218,7 @@ function backupDialog(){
  const dlg=h("dialog",null,h("h3",{style:"margin:0 0 8px"},"Backup / restore"),h("p",{class:"tip"},"Copy this text to keep a backup. To restore, paste a backup here and press Load."),ta,
   h("div",{style:"display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"},
    h("button",{class:"b",onclick:async()=>{try{await navigator.clipboard.writeText(ta.value);msg.textContent="Copied"}catch(e){ta.select();msg.textContent="Select all and copy manually"}}},"Copy"),
-   h("button",{class:"b p",onclick:()=>{try{const o=JSON.parse(ta.value);if(!o||typeof o!=="object"||!o.profile)throw 0;A.draft=Object.assign(clone(DEFAULTS),o);markDirty();renderBody();dlg.close()}catch(e){msg.textContent="That isn't a valid backup";msg.className="st err"}}},"Load into editor"),
+   h("button",{class:"b p",onclick:()=>{try{const o=JSON.parse(ta.value);if(!o||typeof o!=="object"||!o.profile)throw 0;A.draft=Object.assign(clone(DEFAULTS),o);A.draft.profile=Object.assign(clone(DEFAULTS.profile),A.draft.profile);markDirty();renderBody();dlg.close()}catch(e){msg.textContent="That isn't a valid backup";msg.className="st err"}}},"Load into editor"),
    h("button",{class:"b",onclick:()=>dlg.close()},"Close"),msg));
  document.body.append(dlg);dlg.addEventListener("close",()=>dlg.remove());dlg.showModal()}
 
