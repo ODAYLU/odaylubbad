@@ -46,13 +46,13 @@ function contactForm(){
 function renderSite(c,opts){
  opts=opts||{};const p=c.profile,vis=a=>(a||[]).filter(x=>!x.hidden);
  const photoUrl=safeUrl(p.photoUrl);
- const photo=h("div",{class:"ph"},photoUrl?h("img",{src:photoUrl,alt:tt(p.name)}):h("b",null,(tt(p.name).split(" ").map(w=>w[0]).join("").slice(0,2)||"•")));
+ const photo=photoUrl?h("div",{class:"ph"},h("img",{src:photoUrl,alt:tt(p.name)})):null;
  const hasMail=mailOk(p.email);
  const emailBtn=()=>hasMail?h("a",{class:"btn p",href:"mailto:"+p.email,"data-track":"email"},L("em")):null;
  const stats=vis(c.stats);
  const nodes=[
   opts.preview?h("div",{class:"banner"},L("prev"),h("button",{onclick:opts.onBack},L("back"))):null,
-  h("div",{class:"hero"},
+  h("div",{class:"hero"+(photo?" hasph":"")},
    h("div",null,
     p.available?h("span",{class:"pill"},h("i"),L("avail")," · ",tt(p.modes)," · ",tt(p.location)):null,
     h("h1",null,tt(p.name)),h("p",{class:"role"},tt(p.title)),h("p",{class:"tag"},tt(p.tagline)),

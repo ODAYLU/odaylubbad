@@ -1,6 +1,6 @@
 /* Default content. Used until you save changes from the admin dashboard. */
 window.DEFAULTS={
-settings:{accent:"#34d399"},
+settings:{accent:"#ff8a4c"},
 profile:{
  name:{en:"Oday Lubbad",ar:"عدي لبد"},
  title:{en:"Full-Stack Developer · .NET & React",ar:"مطوّر Full-Stack · .NET و React"},

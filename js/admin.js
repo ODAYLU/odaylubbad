@@ -162,7 +162,7 @@ const SCHEMA=[
  {key:"certs",label:"Certificates",icon:"🏅",type:"list",title:i=>i.name,blank:()=>({name:"",issuer:"",date:{en:"",ar:""},hidden:false}),fields:[TX("name","Certificate name"),TX("issuer","Issuer"),BI("date","Date")]},
  {key:"settings",label:"Look & feel",icon:"🎨",type:"settings"}
 ];
-const SWATCH=["#34d399","#38bdf8","#a78bfa","#f472b6","#fbbf24","#fb7185","#f97316"];
+const SWATCH=["#ff8a4c","#38bdf8","#a78bfa","#f472b6","#fbbf24","#34d399","#fb7185"];
 function biField(obj,f){const o=obj[f.k]||(obj[f.k]={en:"",ar:""});const mk=l=>{const el=h(f.kind==="bia"?"textarea":"input",{type:"text",dir:l==="ar"?"rtl":"ltr","aria-label":f.label+" "+l.toUpperCase(),oninput:e=>{o[l]=e.target.value;markDirty()}});el.value=o[l]||"";return h("div",null,h("span",{class:"mono"},l==="en"?"EN":"AR"),el)};
  return h("label",{class:"fl"},f.label,h("div",{class:"bi"},mk("en"),mk("ar")))}
 function field(obj,f){
@@ -172,7 +172,7 @@ function field(obj,f){
  const el=h(f.kind==="area"?"textarea":"input",{type:"text",oninput:e=>{obj[f.k]=e.target.value;markDirty()}});el.value=obj[f.k]||"";
  return h("label",{class:"fl"},f.label,el)}
 function photoField(obj,f){
- const info=h("span",{class:"st"},obj.photoUrl?"Photo set":"No photo (initials are shown)");
+ const info=h("span",{class:"st"},obj.photoUrl?"Photo set":"No photo (the hero is shown without one)");
  const inp=h("input",{type:"file",accept:"image/png,image/jpeg,image/webp",style:"display:none",onchange:async e=>{
   const file=e.target.files[0];if(!file)return;
   if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>3*1024*1024){info.textContent="Use a PNG, JPG or WebP under 3 MB.";info.className="st err";return}
@@ -189,7 +189,7 @@ function renderEditor(box){
  if(s.tip)box.append(h("p",{class:"tip"},s.tip));
  if(s.type==="object"){s.fields.forEach(f=>box.append(field(d[s.key],f)));return}
  if(s.type==="settings"){const cur=d.settings=d.settings||{};
-  const col=h("input",{type:"color",value:hexOk(cur.accent)?cur.accent:"#34d399",oninput:e=>{cur.accent=e.target.value;markDirty()}});
+  const col=h("input",{type:"color",value:hexOk(cur.accent)?cur.accent:"#ff8a4c",oninput:e=>{cur.accent=e.target.value;markDirty()}});
   box.append(h("p",{class:"tip"},"Accent colour used for highlights, buttons and the timeline."),h("div",{class:"sw"},SWATCH.map(c=>h("button",{style:"background:"+c,"aria-label":c,class:cur.accent===c?"on":"",onclick:()=>{cur.accent=c;col.value=c;markDirty();renderBody()}})),col));return}
  const arr=d[s.key];
  const mv=(i,dx)=>{const j=i+dx;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];markDirty();renderBody()};
