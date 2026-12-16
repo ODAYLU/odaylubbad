@@ -4,7 +4,6 @@ const configured=!!(CFG.SUPABASE_URL&&!/YOUR_/.test(CFG.SUPABASE_URL)&&window.su
 const sb=configured?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,detectSessionInUrl:true}}):null;
 const A={session:null,content:clone(DEFAULTS),draft:null,dirty:false,tab:"inbox",msgs:[],events:[],range:30,msgErr:null,evErr:null,evLoaded:false};
 const app=$("#admin");
-const pad2=n=>String(n).padStart(2,"0");
 const dayKey=d=>{d=new Date(d);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())};
 const fmtDate=d=>new Date(d).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
 
