@@ -17,9 +17,10 @@ en:{about:"About",experience:"Experience",projects:"Projects",skills:"Skills",cr
  fName:"Your name",fEmail:"Your email",fMsg:"Message",send:"Send message",sending:"Sending…",sent:"Thank you! Your message was sent.",fail:"Couldn't send. Please try again or email me directly.",fBad:"Please fill in your name, a valid email and a message.",fWait:"Please wait a moment before sending another message.",privacy:"Anonymous visit statistics, no cookies.",wa:"WhatsApp",waTip:"Chat on WhatsApp",services:"Services",testimonials:"Kind words",cv:"Download CV",loc:"Based in",work:"Works",openTo:"Open to",scroll:"Scroll"},
 ar:{about:"نبذة",experience:"الخبرات",projects:"المشاريع",skills:"المهارات",credentials:"التعليم والشهادات",contact:"تواصل",avail:"متاح الآن",edu:"التعليم",certs:"الشهادات",langs:"اللغات",hire:"لنعمل معاً",hireP:"متاح للعمل بدوام كامل أو بعقود أو عن بُعد. أرسل رسالة أو تواصل معي عبر أي من الروابط أدناه.",priv:"مشروع خاص (داخلي)",lin:"لينكدإن",gh:"جيتهب",em:"راسلني",view:"شاهد أعمالي",theme:"المظهر",prev:"معاينة المسودة، غير محفوظة",back:"العودة للمحرر",
  fName:"اسمك",fEmail:"بريدك الإلكتروني",fMsg:"الرسالة",send:"إرسال الرسالة",sending:"جارٍ الإرسال…",sent:"شكراً لك! وصلتني رسالتك.",fail:"تعذّر الإرسال. حاول مرة أخرى أو راسلني مباشرة بالبريد.",fBad:"يرجى كتابة اسمك وبريد صحيح ورسالة.",fWait:"يرجى الانتظار قليلاً قبل إرسال رسالة أخرى.",privacy:"إحصاءات زيارات مجهولة، بدون ملفات تعريف ارتباط.",wa:"واتساب",waTip:"راسلني على واتساب",services:"الخدمات",testimonials:"آراء وتجارب",cv:"تحميل السيرة الذاتية",loc:"المكان",work:"نمط العمل",openTo:"مفتوح لـ",scroll:"مرّر"}};
-const L=k=>UI[S.lang][k];
+const L=k=>{const o=S.labels&&S.labels[k],v=o&&String(o[S.lang]||"").trim();return v||UI[S.lang][k]};
 
 function applyChrome(c){
+ S.labels=(c&&c.labels)||{};
  const r=document.documentElement;r.lang=S.lang;r.dir=S.lang==="ar"?"rtl":"ltr";
  r.dataset.theme=S.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
  if(hexOk(c.settings&&c.settings.accent))r.style.setProperty("--accent",c.settings.accent);
@@ -95,6 +96,7 @@ function startFx(roles,on){
  window.__fx=()=>timers.forEach(f=>f())}
 
 function renderSite(c,opts){
+ S.labels=(c&&c.labels)||{};
  opts=opts||{};const p=Object.assign(NEWP(),c.profile),vis=a=>(a||[]).filter(x=>!x.hidden);
  const photoUrl=safeUrl(p.photoUrl);
  const roles=lines(tt(p.roles)).length?lines(tt(p.roles)):[tt(p.title)];const fx=!(c.settings&&c.settings.effects===false);document.documentElement.dataset.fx=fx?"on":"off";
