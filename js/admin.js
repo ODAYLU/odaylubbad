@@ -162,13 +162,13 @@ const SCHEMA=[
  {key:"testimonials",label:"Testimonials",icon:"💬",type:"list",tip:"Add real feedback only, with the person's permission. The section appears on the site once you add one.",title:i=>(i.name||"(untitled)")+" · "+tt(i.quote,"en").slice(0,40),blank:()=>({quote:{en:"",ar:""},name:"",role:{en:"",ar:""},hidden:false}),fields:[BI("quote","Quote",1),TX("name","Person's name"),BI("role","Role / company")]},
  {key:"education",label:"Education",icon:"🎓",type:"list",title:i=>tt(i.degree,"en"),blank:()=>({degree:{en:"",ar:""},school:{en:"",ar:""},period:{en:"",ar:""},hidden:false}),fields:[BI("degree","Degree"),BI("school","School"),BI("period","Period / grade")]},
  {key:"certs",label:"Certificates",icon:"🏅",type:"list",title:i=>i.name,blank:()=>({name:"",issuer:"",date:{en:"",ar:""},hidden:false}),fields:[TX("name","Certificate name"),TX("issuer","Issuer"),BI("date","Date")]},
- {key:"labels",label:"Button texts",icon:"🔘",type:"object",tip:"Change the wording of buttons and menu items. Leave a box empty to keep the default text (shown greyed out).",fields:[
+ {key:"labels",label:"Button texts",icon:"🔘",type:"object",tip:"Change the wording of buttons and menu items. Each box starts with the current text. Only the ones you actually change are saved; the rest keep following the default.",fields:[
   BI("em","Email button",0,1),BI("cv","CV button (an arrow is added automatically)",0,1),BI("wa","WhatsApp button",0,1),BI("lin","LinkedIn button",0,1),BI("gh","GitHub button",0,1),BI("send","Send message button (contact form)",0,1),
   BI("about","Menu: About",0,1),BI("experience","Menu: Experience",0,1),BI("projects","Menu: Projects",0,1),BI("skills","Menu: Skills",0,1),BI("services","Menu: Services",0,1),BI("testimonials","Menu: Testimonials",0,1),BI("credentials","Menu: Education & Credentials",0,1),BI("contact","Menu: Contact",0,1)]},
  {key:"settings",label:"Look & feel",icon:"🎨",type:"settings"}
 ];
 const SWATCH=["#ff8a4c","#38bdf8","#a78bfa","#f472b6","#fbbf24","#34d399","#fb7185"];
-function biField(obj,f){const o=obj[f.k]||(obj[f.k]={en:"",ar:""});const mk=l=>{const el=h(f.kind==="bia"?"textarea":"input",{type:"text",dir:l==="ar"?"rtl":"ltr",placeholder:f.ph?(UI[l][f.k]||""):"","aria-label":f.label+" "+l.toUpperCase(),oninput:e=>{o[l]=e.target.value;markDirty()}});el.value=o[l]||"";return h("div",null,h("span",{class:"mono"},l==="en"?"EN":"AR"),el)};
+function biField(obj,f){const o=obj[f.k]||(obj[f.k]={en:"",ar:""});const mk=l=>{const el=h(f.kind==="bia"?"textarea":"input",{type:"text",dir:l==="ar"?"rtl":"ltr","aria-label":f.label+" "+l.toUpperCase(),oninput:e=>{const v=e.target.value,d=f.ph?(UI[l][f.k]||""):null;o[l]=(d!==null&&v.trim()===d)?"":v;markDirty()}});el.value=o[l]||(f.ph?(UI[l][f.k]||""):"");return h("div",null,h("span",{class:"mono"},l==="en"?"EN":"AR"),el)};
  return h("label",{class:"fl"},f.label,h("div",{class:"bi"},mk("en"),mk("ar")))}
 function field(obj,f){
  if(f.kind==="bi"||f.kind==="bia")return biField(obj,f);
