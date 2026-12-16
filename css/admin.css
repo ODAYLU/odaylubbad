@@ -30,3 +30,5 @@
 #admin .tbl{width:100%;border-collapse:collapse;font-size:.9rem}#admin .tbl th{text-align:start;color:var(--mut);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}#admin .tbl td{padding:6px 8px;border-bottom:1px solid var(--line)}
 #admin summary{cursor:pointer;margin-top:8px}
 #pv .banner{position:sticky;top:0;z-index:30}
+#admin .stat{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}#admin .stat b{display:block;font:800 1.7rem/1.2 var(--hf);color:var(--acc)}#admin .stat span{color:var(--mut);font-size:.88rem}
+#admin .eyebrow{color:var(--acc)}
