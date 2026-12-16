@@ -83,8 +83,8 @@ function renderInbox(box){
     h("button",{class:"b d",onclick:async()=>{if(!m._c){m._c=1;renderBody();return}const r=await sb.from("messages").delete().eq("id",m.id);if(!r.error){A.msgs=A.msgs.filter(x=>x.id!==m.id);renderSide();renderBody()}}},m._c?"Click again to delete":"Delete"))))})}
 
 /* ============ analytics ============ */
-const SECTIONS=["about","experience","projects","skills","credentials","contact"];
-const CLICK_LABELS={whatsapp:"WhatsApp",email:"Email button",linkedin:"LinkedIn",github:"GitHub",project:"Project link",message_sent:"Contact form sent"};
+const SECTIONS=["about","experience","projects","skills","services","testimonials","credentials","contact"];
+const CLICK_LABELS={whatsapp:"WhatsApp",email:"Email button",linkedin:"LinkedIn",github:"GitHub",project:"Project link",message_sent:"Contact form sent",cv:"CV download"};
 function srcName(r){if(!r)return"Direct / unknown";r=r.toLowerCase();
  const m=[["linkedin","LinkedIn"],["lnkd","LinkedIn"],["github","GitHub"],["google.","Google"],["t.co","X (Twitter)"],["twitter","X (Twitter)"],["x.com","X (Twitter)"],["facebook","Facebook"],["fb.","Facebook"],["whatsapp","WhatsApp"],["wa.me","WhatsApp"],["t.me","Telegram"],["telegram","Telegram"],["gazaskygeeks","Gaza Sky Geeks"],["instagram","Instagram"],["bing","Bing"],["duckduckgo","DuckDuckGo"],["mail.","Email"],["outlook","Email"],["cv","CV"]];
  for(const[k,v]of m)if(r.includes(k))return v;return r}
@@ -153,12 +153,14 @@ const SCHEMA=[
  {key:"profile",label:"Profile",icon:"👤",type:"object",tip:"Your name, headline and links. Every text field has an English and an Arabic version.",fields:[
   BI("name","Name"),BI("title","Headline (role)"),BI("tagline","Hero tagline",1),BI("about","About (one paragraph per line)",1),BI("location","Location"),BI("modes","Work modes"),BI("languages","Languages spoken"),
   {k:"available",kind:"bool",label:"Show the “Available now” badge"},TX("openTo","Open to roles (comma separated)"),
-  TX("email","Public email (leave empty to hide)"),TX("linkedin","LinkedIn URL (https://…)"),TX("github","GitHub URL (https://…)"),{k:"photoUrl",kind:"photo",label:"Profile photo"},
+  TX("email","Public email (leave empty to hide)"),TX("linkedin","LinkedIn URL (https://…)"),TX("github","GitHub URL (https://…)"),{k:"photoUrl",kind:"photo",label:"Profile photo"},{k:"cvUrl",kind:"cv",label:"CV (PDF, shown as a Download CV button)"},
   BI("roles","Rotating job titles (one per line, shown under your name and on the photo)",1),TX("whatsapp","WhatsApp number with country code, digits only, e.g. 970599123456 (leave empty to hide the floating button)"),BI("waMsg","WhatsApp first message (optional)")]},
  {key:"stats",label:"Highlights",icon:"📈",type:"list",tip:"The number tiles under the hero.",title:i=>i.value+" · "+tt(i.label,"en"),blank:()=>({value:"",label:{en:"",ar:""},hidden:false}),fields:[TX("value","Value (e.g. 4+)"),BI("label","Label")]},
  {key:"experience",label:"Experience",icon:"💼",type:"list",tip:"Newest first. One bullet per line. Use Hide to keep an item without showing it.",title:i=>tt(i.role,"en")+" · "+tt(i.org,"en"),blank:()=>({role:{en:"",ar:""},org:{en:"",ar:""},period:{en:"",ar:""},bullets:{en:"",ar:""},hidden:false}),fields:[BI("role","Role"),BI("org","Organization"),BI("period","Period"),BI("bullets","Bullets (one per line)",1)]},
  {key:"projects",label:"Projects",icon:"🧩",type:"list",title:i=>i.name,blank:()=>({name:"",desc:{en:"",ar:""},tech:"",link:"",priv:false,hidden:false}),fields:[TX("name","Project name"),BI("desc","Description",1),TX("tech","Technologies (comma separated)"),TX("link","Link (https://…, optional)"),{k:"priv",kind:"bool",label:"Mark as private / internal"}]},
  {key:"skills",label:"Skills",icon:"🛠",type:"list",title:i=>tt(i.group,"en"),blank:()=>({group:{en:"",ar:""},items:"",hidden:false}),fields:[BI("group","Group name"),TX("items","Skills (comma separated)",1)]},
+ {key:"services",label:"Services",icon:"🧰",type:"list",tip:"What you offer. Shown as a numbered grid. Hide all to remove the section.",title:i=>tt(i.title,"en"),blank:()=>({title:{en:"",ar:""},desc:{en:"",ar:""},hidden:false}),fields:[BI("title","Title"),BI("desc","Description",1)]},
+ {key:"testimonials",label:"Testimonials",icon:"💬",type:"list",tip:"Add real feedback only, with the person's permission. The section appears on the site once you add one.",title:i=>(i.name||"(untitled)")+" · "+tt(i.quote,"en").slice(0,40),blank:()=>({quote:{en:"",ar:""},name:"",role:{en:"",ar:""},hidden:false}),fields:[BI("quote","Quote",1),TX("name","Person's name"),BI("role","Role / company")]},
  {key:"education",label:"Education",icon:"🎓",type:"list",title:i=>tt(i.degree,"en"),blank:()=>({degree:{en:"",ar:""},school:{en:"",ar:""},period:{en:"",ar:""},hidden:false}),fields:[BI("degree","Degree"),BI("school","School"),BI("period","Period / grade")]},
  {key:"certs",label:"Certificates",icon:"🏅",type:"list",title:i=>i.name,blank:()=>({name:"",issuer:"",date:{en:"",ar:""},hidden:false}),fields:[TX("name","Certificate name"),TX("issuer","Issuer"),BI("date","Date")]},
  {key:"settings",label:"Look & feel",icon:"🎨",type:"settings"}
@@ -170,6 +172,7 @@ function field(obj,f){
  if(f.kind==="bi"||f.kind==="bia")return biField(obj,f);
  if(f.kind==="bool")return h("label",{class:"fl"},h("input",{type:"checkbox",checked:!!obj[f.k],onchange:e=>{obj[f.k]=e.target.checked;markDirty()}})," "+f.label);
  if(f.kind==="photo")return photoField(obj,f);
+ if(f.kind==="cv")return cvField(obj,f);
  const el=h(f.kind==="area"?"textarea":"input",{type:"text",oninput:e=>{obj[f.k]=e.target.value;markDirty()}});el.value=obj[f.k]||"";
  return h("label",{class:"fl"},f.label,el)}
 function photoField(obj,f){
@@ -184,6 +187,18 @@ function photoField(obj,f){
   catch(err){info.textContent="Upload failed: "+(err.message||"error");info.className="st err"}}});
  return h("div",{class:"fl"},f.label,h("div",{style:"display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"},h("button",{class:"b",onclick:()=>inp.click()},"Upload photo"),
   h("button",{class:"b d",onclick:()=>{obj.photoUrl="";info.textContent="Photo removed. Press Save changes.";markDirty()}},"Remove"),info,inp))}
+function cvField(obj,f){
+ const info=h("span",{class:"st"},obj.cvUrl?"CV attached":"No CV (the Download CV button is hidden)");
+ const inp=h("input",{type:"file",accept:"application/pdf",style:"display:none",onchange:async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(file.type!=="application/pdf"||file.size>8*1024*1024){info.textContent="Use a PDF under 8 MB.";info.className="st err";return}
+  info.className="st";info.textContent="Uploading…";
+  try{const path="cv-"+Date.now()+".pdf";
+   const up=await sb.storage.from("site").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"application/pdf"});if(up.error)throw up.error;
+   obj.cvUrl=sb.storage.from("site").getPublicUrl(path).data.publicUrl;info.textContent="Uploaded. Press Save changes to publish it.";markDirty()}
+  catch(err){info.textContent="Upload failed: "+(err.message||"error");info.className="st err"}}});
+ return h("div",{class:"fl"},f.label,h("div",{style:"display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"},h("button",{class:"b",onclick:()=>inp.click()},"Upload CV"),
+  h("button",{class:"b d",onclick:()=>{obj.cvUrl="";info.textContent="CV removed. Press Save changes.";markDirty()}},"Remove"),info,inp))}
 function renderEditor(box){
  const s=SCHEMA.find(x=>x.key===A.tab),d=A.draft;
  box.append(h("h2",{style:"margin:0 0 6px"},s.icon+" "+s.label));

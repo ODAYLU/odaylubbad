@@ -18,6 +18,7 @@ profile:{
  photoUrl:"",
  roles:{en:"Full-Stack Developer\n.NET Developer\nReact Developer\nBackend Engineer",ar:"مطوّر Full-Stack\nمطوّر .NET\nمطوّر React\nمهندس Backend"},
  whatsapp:"",
+ cvUrl:"",
  waMsg:{en:"Hi Oday, I saw your portfolio and I'd like to talk.",ar:"مرحباً عدي، اطلعت على موقعك وأرغب بالتواصل معك."}
 },
 stats:[
@@ -26,6 +27,13 @@ stats:[
  {value:"10K+",label:{en:"Google Play downloads (Istaqrar backend)",ar:"تحميل على Google Play (خلفية Istaqrar)"},hidden:false},
  {value:"4s → 1.5s",label:{en:"Page load time after optimization",ar:"زمن تحميل الصفحة بعد التحسين"},hidden:false}
 ],
+services:[
+ {title:{en:"Web applications & APIs",ar:"تطبيقات ويب وواجهات API"},desc:{en:"Secure, maintainable back ends with ASP.NET Core, SQL Server and REST, from internal platforms to public products.",ar:"أنظمة خلفية آمنة وقابلة للصيانة بـ ASP.NET Core وSQL Server وREST، من المنصات الداخلية إلى المنتجات العامة."},hidden:false},
+ {title:{en:"React front-ends",ar:"واجهات React"},desc:{en:"Responsive, accessible interfaces built from reusable components, with attention to performance and cross-browser support.",ar:"واجهات متجاوبة وسهلة الوصول مبنية من مكوّنات قابلة لإعادة الاستخدام، مع اهتمام بالأداء والتوافق بين المتصفحات."},hidden:false},
+ {title:{en:"Database & performance tuning",ar:"قواعد البيانات وتحسين الأداء"},desc:{en:"Query and API optimization that makes slow systems fast, for example cutting a page load from 4s to 1.5s.",ar:"تحسين الاستعلامات والـ API لتسريع الأنظمة البطيئة، مثل خفض زمن تحميل صفحة من 4 ثوانٍ إلى 1.5 ثانية."},hidden:false},
+ {title:{en:"Dashboards & reporting",ar:"لوحات بيانات وتقارير"},desc:{en:"Power BI, DAX and Excel reporting that turns raw records into clear decisions.",ar:"تقارير Power BI وDAX وExcel تحوّل السجلات الخام إلى قرارات واضحة."},hidden:false}
+],
+testimonials:[],
 experience:[
  {role:{en:"Freelance Web Developer",ar:"مطوّر ويب مستقل"},org:{en:"Self-employed · Remote",ar:"عمل حر · عن بُعد"},period:{en:"Dec 2021 – Present",ar:"ديسمبر 2021 – الآن"},hidden:false,
   bullets:{en:"Built the backend API for Istaqrar, a marriage-services mobile app on Google Play with 10K+ downloads.\nDelivered Smart Store, a bilingual (Arabic/English) fashion e-commerce app with cart, favorites, reviews and multiple payment methods.\nBuilt client sites and systems with ASP.NET Core MVC, C# and SQL Server, including the Amlack real-estate platform with an admin dashboard.\nExtended dozens of existing client websites and financial systems, project by project.\nCut one project's page load time from 4s to 1.5s by optimizing APIs and database queries.",
