@@ -156,7 +156,7 @@ const SCHEMA=[
   BI("roles","Rotating job titles (one per line, shown under your name and on the photo)",1),TX("whatsapp","WhatsApp number with country code, digits only, e.g. 970599123456 (leave empty to hide the floating button)"),BI("waMsg","WhatsApp first message (optional)")]},
  {key:"stats",label:"Highlights",icon:"📈",type:"list",tip:"The number tiles under the hero.",title:i=>i.value+" · "+tt(i.label,"en"),blank:()=>({value:"",label:{en:"",ar:""},hidden:false}),fields:[TX("value","Value (e.g. 4+)"),BI("label","Label")]},
  {key:"experience",label:"Experience",icon:"💼",type:"list",tip:"Newest first. One bullet per line. Use Hide to keep an item without showing it.",title:i=>tt(i.role,"en")+" · "+tt(i.org,"en"),blank:()=>({role:{en:"",ar:""},org:{en:"",ar:""},period:{en:"",ar:""},bullets:{en:"",ar:""},hidden:false}),fields:[BI("role","Role"),BI("org","Organization"),BI("period","Period"),BI("bullets","Bullets (one per line)",1)]},
- {key:"projects",label:"Projects",icon:"🧩",type:"list",title:i=>i.name,blank:()=>({name:"",desc:{en:"",ar:""},tech:"",link:"",priv:false,hidden:false}),fields:[TX("name","Project name"),BI("desc","Description",1),TX("tech","Technologies (comma separated)"),TX("link","Link (https://…, optional)"),{k:"priv",kind:"bool",label:"Mark as private / internal"}]},
+ {key:"projects",label:"Projects",icon:"🧩",type:"list",title:i=>i.name,blank:()=>({name:"",desc:{en:"",ar:""},tech:"",link:"",priv:false,hidden:false}),fields:[TX("name","Project name"),BI("desc","Description",1),TX("tech","Technologies (comma separated)"),TX("link","Link (https://…, optional)"),{k:"img",kind:"projimg",label:"Project image / screenshot (shown under the description)"},{k:"priv",kind:"bool",label:"Mark as private / internal"}]},
  {key:"skills",label:"Skills",icon:"🛠",type:"list",title:i=>tt(i.group,"en"),blank:()=>({group:{en:"",ar:""},items:"",hidden:false}),fields:[BI("group","Group name"),TX("items","Skills (comma separated)",1)]},
  {key:"services",label:"Services",icon:"🧰",type:"list",tip:"What you offer. Shown as a numbered grid. Hide all to remove the section.",title:i=>tt(i.title,"en"),blank:()=>({title:{en:"",ar:""},desc:{en:"",ar:""},hidden:false}),fields:[BI("title","Title"),BI("desc","Description",1)]},
  {key:"testimonials",label:"Testimonials",icon:"💬",type:"list",tip:"Add real feedback only, with the person's permission. The section appears on the site once you add one.",title:i=>(i.name||"(untitled)")+" · "+tt(i.quote,"en").slice(0,40),blank:()=>({quote:{en:"",ar:""},name:"",role:{en:"",ar:""},hidden:false}),fields:[BI("quote","Quote",1),TX("name","Person's name"),BI("role","Role / company")]},
@@ -174,9 +174,23 @@ function field(obj,f){
  if(f.kind==="bi"||f.kind==="bia")return biField(obj,f);
  if(f.kind==="bool")return h("label",{class:"fl"},h("input",{type:"checkbox",checked:!!obj[f.k],onchange:e=>{obj[f.k]=e.target.checked;markDirty()}})," "+f.label);
  if(f.kind==="photo")return photoField(obj,f);
+ if(f.kind==="projimg")return projImgField(obj,f);
  if(f.kind==="cv")return cvField(obj,f);
  const el=h(f.kind==="area"?"textarea":"input",{type:"text",oninput:e=>{obj[f.k]=e.target.value;markDirty()}});el.value=obj[f.k]||"";
  return h("label",{class:"fl"},f.label,el)}
+function projImgField(obj,f){
+ const eff=()=>obj.img!==undefined?obj.img:(PRJ_IMG[obj.name]||"");
+ const info=h("span",{class:"st"},eff()?"Image set":"No image");
+ const inp=h("input",{type:"file",accept:"image/png,image/jpeg,image/webp",style:"display:none",onchange:async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>3*1024*1024){info.textContent="Use a PNG, JPG or WebP under 3 MB.";info.className="st err";return}
+  info.className="st";info.textContent="Uploading…";
+  try{const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[file.type],path="project-"+Date.now()+"."+ext;
+   const up=await sb.storage.from("site").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(up.error)throw up.error;
+   obj.img=sb.storage.from("site").getPublicUrl(path).data.publicUrl;info.textContent="Uploaded. Press Save changes to publish it.";markDirty()}
+  catch(err){info.textContent="Upload failed: "+(err.message||"error");info.className="st err"}}});
+ return h("div",{class:"fl"},f.label,h("div",{style:"display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"},h("button",{class:"b",onclick:()=>inp.click()},"Upload image"),
+  h("button",{class:"b d",onclick:()=>{obj.img="";info.textContent="Image removed. Press Save changes.";markDirty()}},"Remove"),info,inp))}
 function photoField(obj,f){
  const info=h("span",{class:"st"},obj.photoUrl?"Photo set":"No photo (the hero is shown without one)");
  const inp=h("input",{type:"file",accept:"image/png,image/jpeg,image/webp",style:"display:none",onchange:async e=>{

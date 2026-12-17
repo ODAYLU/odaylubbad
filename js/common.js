@@ -2,6 +2,9 @@
 const $=s=>document.querySelector(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+const ROOT=(document.currentScript&&document.currentScript.src||"").replace(/js\/common\.js.*$/,"");
+const PRJ_IMG={"Amlack":"assets/projects/amlack.jpg","Smart Store":"assets/projects/smart-store.jpg"};
+const imgUrl=u=>{u=String(u||"");return /^https:\/\//i.test(u)?u:(/^assets\/[\w\/.-]+$/.test(u)?ROOT+u:null)};
 const safeUrl=u=>/^https:\/\//i.test(u||"")?u:null;
 const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
 const csv=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -121,7 +124,8 @@ function renderSite(c,opts){
  secs.push(["projects",L("projects"),[h("div",{class:"plist"},vis(c.projects).map((pr,i)=>{const u=safeUrl(pr.link);
     return h("article",R(Math.min(i,3),"prj"+(u?" lnk":"")),h("span",{class:"pn mono"},pad2(i+1)),
      h("div",{class:"pb"},h("h3",null,u?h("a",{href:u,target:"_blank",rel:"noopener noreferrer","data-track":"project"},pr.name):pr.name),
-      pr.priv?h("div",{class:"lock"},"🔒 "+L("priv")):null,h("p",null,tt(pr.desc)),h("div",{class:"chips"},csv(pr.tech).map(t=>h("span",{class:"chip"},t)))),
+      pr.priv?h("div",{class:"lock"},"🔒 "+L("priv")):null,h("p",null,tt(pr.desc)),h("div",{class:"chips"},csv(pr.tech).map(t=>h("span",{class:"chip"},t))),
+      (()=>{const im=imgUrl(pr.img!==undefined?pr.img:PRJ_IMG[pr.name]);return im?h("figure",{class:"pimg"},h("img",{src:im,alt:pr.name+" screenshot",loading:"lazy"})):null})()),
      u?h("span",{class:"pa","aria-hidden":"true"},"↗"):h("span",null))}))]]);
  secs.push(["skills",L("skills"),[h("div",{class:"sklist"},vis(c.skills).map((g,i)=>h("div",R(Math.min(i,3),"sk"),h("h3",null,tt(g.group)),h("div",{class:"chips",style:"margin:0"},csv(g.items).map(t=>h("span",{class:"chip big"},t))))))]]);
  if(svcs.length)secs.push(["services",L("services"),[h("div",{class:"svcs"},svcs.map((s,i)=>h("div",R(Math.min(i,3),"svc"),h("span",{class:"mono sx"},pad2(i+1)),h("h3",null,tt(s.title)),h("p",null,tt(s.desc)))))]]);
