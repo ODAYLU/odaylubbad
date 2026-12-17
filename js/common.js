@@ -4,6 +4,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
 const ROOT=(document.currentScript&&document.currentScript.src||"").replace(/js\/common\.js.*$/,"");
 const PRJ_IMG={"Amlack":"assets/projects/amlack.jpg","Smart Store":"assets/projects/smart-store.jpg"};
+const PRJ_LINK={"Shary":"https://shary.ps/","Istaqrar":"https://play.google.com/store/apps/details?id=com.astqrar.com&hl=ar"};
 const imgUrl=u=>{u=String(u||"");return /^https:\/\//i.test(u)?u:(/^assets\/[\w\/.-]+$/.test(u)?ROOT+u:null)};
 const safeUrl=u=>/^https:\/\//i.test(u||"")?u:null;
 const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
@@ -121,7 +122,7 @@ function renderSite(c,opts){
  secs.push(["experience",L("experience"),[h("div",{class:"tl"},vis(c.experience).map((j,i)=>h("article",R(Math.min(i,3),"job"),
     h("div",{class:"jp mono"},tt(j.period)),h("div",{class:"jm"},h("h3",null,tt(j.role)),h("div",{class:"org"},tt(j.org)),
     h("ul",null,lines(tt(j.bullets)).map(b=>h("li",null,b)))))))]]);
- secs.push(["projects",L("projects"),[h("div",{class:"plist"},vis(c.projects).map((pr,i)=>{const u=safeUrl(pr.link);
+ secs.push(["projects",L("projects"),[h("div",{class:"plist"},vis(c.projects).map((pr,i)=>{const u=safeUrl(pr.link||PRJ_LINK[pr.name]);
     return h("article",R(Math.min(i,3),"prj"+(u?" lnk":"")),h("span",{class:"pn mono"},pad2(i+1)),
      h("div",{class:"pb"},h("h3",null,u?h("a",{href:u,target:"_blank",rel:"noopener noreferrer","data-track":"project"},pr.name):pr.name),
       pr.priv?h("div",{class:"lock"},"🔒 "+L("priv")):null,h("p",null,tt(pr.desc)),h("div",{class:"chips"},csv(pr.tech).map(t=>h("span",{class:"chip"},t))),
